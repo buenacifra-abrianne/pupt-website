@@ -339,7 +339,7 @@ const ACTION_META = {
 
 const ACCOUNT_ACTIONS = new Set(['LOGIN', 'LOGOUT', 'SECURITY', 'FAILED_LOGIN', 'UNAUTHORIZED', 'LOCKED']);
 const ACCOUNT_MODULES = new Set(['AUTHENTICATION', 'SECURITY']);
-const CMS_MODULES = new Set(['ANNOUNCEMENT', 'ANNOUNCEMENTS', 'NEWS', 'CONTENT', 'CMS']);
+const CMS_MODULES = new Set(['ANNOUNCEMENT', 'ANNOUNCEMENTS', 'NEWS', 'CONTENT', 'CMS', 'DOWNLOADABLE', 'DOWNLOADABLES']);
 
 const CHANGE_ACTIONS = new Set([
     'CREATED', 'UPDATED', 'DELETED', 'ENABLED', 'DISABLED',
@@ -1023,6 +1023,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <button type="button" id="floatingVoiceBtn" class="floating-voice-btn" title="Speech to text">
     <i class="fas fa-microphone"></i>
 </button>
-<script src="{{ asset('assets/js/widget-dock.js') }}?v={{ filemtime(public_path('assets/js/widget-dock.js')) }}" defer></script>
+<script src="{{ asset('assets/js/widget-dock.js') }}?v={{ \App\Support\AssetVersion::hash(public_path('assets/js/widget-dock.js')) }}" defer></script>
 </body>
 </html>

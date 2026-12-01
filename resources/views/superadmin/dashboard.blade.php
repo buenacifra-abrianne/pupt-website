@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('assets/static_img/logo.png') }}" sizes="32x32">
     <title>PUP Taguig - Admin Dashboard</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v={{ filemtime(public_path('assets/css/dashboard.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v={{ \App\Support\AssetVersion::hash(public_path('assets/css/dashboard.css')) }}">
 </head>
 <body>
     <!-- Sidebar -->
@@ -30,6 +30,9 @@
             </button>
             <button class="top-tab-btn" onclick="switchTopTab('databaseBackupTab', this)">
                 <i class="fas fa-database"></i> Database Backup
+            </button>
+            <button class="top-tab-btn" onclick="switchTopTab('linkMonitoringTab', this)">
+                <i class="fas fa-link" aria-hidden="true"></i> Link Monitoring
             </button>
         </div>
 
@@ -262,6 +265,10 @@
             @include('superadmin.partials.dashboard-database-backups')
         </div>
 
+        <div id="linkMonitoringTab" class="top-tab-content">
+            @include('partials.dashboard_link_monitoring')
+        </div>
+
         <!-- ========================= -->
         <!-- ✅ TAB 3: ANALYTICS -->
         <!-- ========================= -->
@@ -293,6 +300,7 @@
                 <input type="hidden" name="start" id="exp_start">
                 <input type="hidden" name="end" id="exp_end">
                 <input type="hidden" name="payload" id="exp_payload">
+                <input type="hidden" name="download_pdf" value="1">
                 </form>
 
                 <div class="export-options">
@@ -613,6 +621,8 @@
 
         </div>
     </main>
+
+    @include('superadmin.analytics.pdf_export_modal')
 
     <div class="modal" id="addUserModal">
         <div class="modal-content">
@@ -946,7 +956,7 @@
         const requestedTab = new URLSearchParams(window.location.search).get('tab');
         const requestedTopTab = requestedTab === 'database-backups'
             ? 'databaseBackupTab'
-            : (requestedTab === 'analytics' ? 'analyticsTab' : '');
+            : (requestedTab === 'link-monitoring' ? 'linkMonitoringTab' : (requestedTab === 'analytics' ? 'analyticsTab' : ''));
 
         const saved = isTermsConsentPending()
             ? 'dashboardTab'
@@ -1498,6 +1508,11 @@ async function postJSON(url, data) {
     }
 
     function exportAnalytics(type){
+    if (type === 'pdf') {
+        exportPdf();
+        return;
+    }
+
     if (!hasAnalyticsExportContent()) {
         showToast("No analytics content found to export.", 'warning', 'No Changes');
         return;
@@ -1522,10 +1537,6 @@ async function postJSON(url, data) {
     };
 
     let url='';
-
-    if(type==='pdf'){
-        url="{{ route('superadmin.analytics.exportPdf') }}";
-    }
 
     if(type==='excel'){
         url="{{ route('superadmin.analytics.exportExcel') }}";
@@ -1602,7 +1613,26 @@ function exportPdf() {
     return;
   }
 
-  // grab date range currently used
+  updatePdfExportSelection();
+  document.getElementById('analyticsPdfExportModal').showModal();
+}
+
+function updatePdfExportSelection() {
+  const hasSelection = document.querySelector('#analyticsPdfExportModal input[name="sections[]"]:checked') !== null;
+  document.getElementById('confirmPdfExportButton').disabled = !hasSelection;
+  document.getElementById('pdfExportSelectionHint').hidden = hasSelection;
+}
+
+function confirmPdfExport() {
+  const modal = document.getElementById('analyticsPdfExportModal');
+  if (!modal.open) return;
+  updatePdfExportSelection();
+  if (document.getElementById('confirmPdfExportButton').disabled) return;
+  if (!hasAnalyticsExportContent()) {
+    showToast("No analytics content found to export.", 'warning', 'No Changes');
+    return;
+  }
+
   const start = document.getElementById('analyticsStart')?.value || '';
   const end   = document.getElementById('analyticsEnd')?.value || '';
 
@@ -1617,9 +1647,13 @@ function exportPdf() {
 
   showToast("PDF export started.", 'info', 'Export');
   document.getElementById('exportPdfForm').submit();
+  modal.close();
 }
 </script>
-<script src="{{ asset('assets/js/widget-dock.js') }}?v={{ filemtime(public_path('assets/js/widget-dock.js')) }}" defer></script>
+<button type="button" id="floatingVoiceBtn" class="floating-voice-btn" title="Speech to text">
+    <i class="fas fa-microphone"></i>
+</button>
+<script src="{{ asset('assets/js/widget-dock.js') }}?v={{ \App\Support\AssetVersion::hash(public_path('assets/js/widget-dock.js')) }}" defer></script>
 </body>
 </html>
 

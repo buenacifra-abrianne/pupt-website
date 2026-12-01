@@ -35,7 +35,6 @@ class AuthController extends Controller
                 null,
                 ['user_name' => 'Unknown']
             );
-            \App\Services\IncidentResponseService::recordFailure($request->ip(), (string) $request->email, 'FAILED_LOGIN', 'Failed superadmin login: unknown user');
             return back()
                 ->withErrors(['login' => 'Invalid login attempt'])
                 ->withInput();
@@ -89,6 +88,8 @@ class AuthController extends Controller
         if (empty($assignedRoles) && !empty($dbRole)) {
             $assignedRoles = [$dbRole];
         }
+
+        request()->session()->regenerate();
 
         session([
             'user_logged_in' => true,

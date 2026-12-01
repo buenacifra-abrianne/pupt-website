@@ -95,7 +95,11 @@ class MfaController extends Controller
         }
 
         $idColumn = Schema::hasColumn('users', 'user_id') ? 'user_id' : 'id';
-        $user = DB::table('users')->where($idColumn, $userId)->first();
+        $user = DB::table('users')
+            ->leftJoin('roles', 'users.role_id', '=', 'roles.id')
+            ->select('users.*', 'roles.code as role_code')
+            ->where("users.$idColumn", $userId)
+            ->first();
 
         if (!$user) {
             return redirect()->route('superadmin.login')->withErrors(['login' => 'User not found.']);
@@ -127,7 +131,6 @@ class MfaController extends Controller
                 return $authController->completeLogin($user);
             }
 
-            \App\Services\IncidentResponseService::recordFailure($request->ip(), $user->email ?? 'unknown', 'FAILED_LOGIN', 'Failed superadmin login: invalid backup code');
             return back()->withErrors(['backup_code' => 'Invalid backup code.']);
         }
 
@@ -168,7 +171,6 @@ class MfaController extends Controller
             return $authController->completeLogin($user);
         }
 
-        \App\Services\IncidentResponseService::recordFailure($request->ip(), $user->email ?? 'unknown', 'FAILED_LOGIN', 'Failed superadmin login: invalid MFA code');
         return back()->withErrors(['one_time_password' => 'Invalid code.']);
     }
 }
