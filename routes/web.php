@@ -381,7 +381,6 @@ Route::prefix('superadmin')->group(function () {
         Route::post('/downloadables/mark-read', [SuperadminDownloadableController::class, 'markAsRead'])->name('superadmin.downloadables.markRead');
         Route::post('/downloadables/save', [SuperadminDownloadableController::class, 'save'])->name('superadmin.downloadables.save');
         Route::post('/downloadables/delete', [SuperadminDownloadableController::class, 'delete'])->name('superadmin.downloadables.delete');
-
     });
 
 

@@ -334,8 +334,6 @@ body.cms-shell :is(.btn, .action-btn, .export-btn, .tab-btn, .cms-tab-btn) {
     body.cms-shell .main-content :is(.search-bar, .filter-field) { min-height: 44px; }
     body.cms-shell .card-header > div:has(.search-bar) { flex: 1 1 300px; gap: 10px; }
     body.cms-shell .card-header .search-bar { flex: 1 1 220px; }
-
-
     body.cms-shell .notification-item {
         display: grid !important;
         grid-template-columns: 32px minmax(0, 1fr);
